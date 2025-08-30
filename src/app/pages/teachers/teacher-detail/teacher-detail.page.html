@@ -1,0 +1,75 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/teachers"></ion-back-button>
+    </ion-buttons>
+    <!-- Safe access for teacher properties in title -->
+    <ion-title
+      >{{ teacher?.firstName || 'Teacher' }} {{ teacher?.lastName || 'Details'
+      }}</ion-title
+    >
+    <ion-buttons slot="end">
+      <ion-button (click)="goToEditTeacher()" *ngIf="teacher">
+        <!-- Button only if teacher exists -->
+        <ion-icon slot="icon-only" name="create-outline"></ion-icon>
+      </ion-button>
+      <ion-button (click)="loadTeacherDetails(null)">
+        <ion-icon slot="icon-only" name="refresh-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <ion-refresher slot="fixed" (ionRefresh)="loadTeacherDetails($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <div *ngIf="isLoading && !teacher" class="ion-text-center ion-padding-top">
+    <ion-spinner name="crescent"></ion-spinner>
+  </div>
+
+  <div *ngIf="!isLoading && !teacher" class="ion-text-center ion-padding">
+    <p>Teacher data not found.</p>
+  </div>
+
+  <!-- Main content shown only if 'teacher' object is loaded -->
+  <ng-container *ngIf="teacher">
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title
+          >{{ teacher.firstName }} {{ teacher.lastName }}</ion-card-title
+        >
+        <ion-card-subtitle>{{ teacher.title }}</ion-card-subtitle>
+      </ion-card-header>
+      <!-- Any other teacher-specific details can go here -->
+    </ion-card>
+
+    <!-- Courses Taught Section (Primary Teacher) -->
+    <ion-list-header>Courses Primarily Taught</ion-list-header>
+    <!-- Check if teacher.courses exists and is empty -->
+    <div
+      *ngIf="teacher.courses && teacher.courses.length === 0"
+      class="ion-padding-start ion-padding-bottom"
+    >
+      <p>This teacher is not currently the primary teacher for any courses.</p>
+    </div>
+
+    <!-- Check if teacher.courses exists and has items before iterating -->
+    <ion-list *ngIf="teacher.courses && teacher.courses.length > 0">
+      <ion-item
+        *ngFor="let course of teacher.courses"
+        (click)="goToCourseDetail(course.id)"
+        button
+        detail="true"
+      >
+        <ion-label>
+          <h2>{{ course.title }}</h2>
+          <!-- course here is from the loop, guaranteed to exist -->
+          <p>{{ course.code }} - Year: {{ course.year }}</p>
+        </ion-label>
+      </ion-item>
+    </ion-list>
+  </ng-container>
+  <!-- End of ng-container *ngIf="teacher" -->
+</ion-content>

@@ -1,0 +1,9 @@
+<ion-searchbar
+  [value]="searchTerm"
+  (ionInput)="onSearchChange($event)"
+  (ionClear)="onClearSearch()"
+  placeholder="Search..."
+  debounce="500"
+  animated="true"
+>
+</ion-searchbar>

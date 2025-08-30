@@ -1,0 +1,80 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-title>Students</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="goToAddStudent()">
+        <ion-icon slot="icon-only" name="add-circle-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+  <ion-toolbar>
+    <app-search-bar (searchEvent)="handleSearch($event)"></app-search-bar>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <ion-refresher
+    slot="fixed"
+    (ionRefresh)="resetAndLoadStudents(true); $event.target.complete()"
+  >
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <div
+    *ngIf="isLoading && students.length === 0 && !initialLoadComplete"
+    class="ion-text-center ion-padding-top"
+  >
+    <ion-spinner name="crescent"></ion-spinner>
+  </div>
+
+  <div
+    *ngIf="!isLoading && students.length === 0 && initialLoadComplete"
+    class="ion-text-center ion-padding"
+  >
+    <p>No students found.</p>
+    <ion-button fill="clear" (click)="resetAndLoadStudents(true)"
+      >Try Again</ion-button
+    >
+  </div>
+
+  <ion-list *ngIf="students.length > 0">
+    <ion-item-sliding *ngFor="let student of students" #slidingItem>
+      <ion-item (click)="goToStudentDetail(student.id)" detail="true">
+        <ion-label>
+          <h2>{{ student.firstName }} {{ student.lastName }}</h2>
+          <p>Serial: {{ student.serialNumber }}</p>
+          <p *ngIf="student.course">Course: {{ student.course.title }}</p>
+          <p *ngIf="!student.course">Course: Not Assigned</p>
+        </ion-label>
+      </ion-item>
+      <ion-item-options side="end">
+        <ion-item-option
+          color="secondary"
+          (click)="goToEditStudent(student.id, $event); slidingItem.close()"
+        >
+          <ion-icon slot="icon-only" name="create-outline"></ion-icon>
+          Edit
+        </ion-item-option>
+        <ion-item-option
+          color="danger"
+          (click)="confirmDelete(student.id, $event); slidingItem.close()"
+        >
+          <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+          Delete
+        </ion-item-option>
+      </ion-item-options>
+    </ion-item-sliding>
+  </ion-list>
+
+  <ion-infinite-scroll
+    threshold="100px"
+    (ionInfinite)="loadStudents($event)"
+    [disabled]="infiniteScroll?.disabled"
+  >
+    <ion-infinite-scroll-content
+      loadingSpinner="bubbles"
+      loadingText="Loading more students..."
+    >
+    </ion-infinite-scroll-content>
+  </ion-infinite-scroll>
+</ion-content>

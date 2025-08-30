@@ -1,0 +1,83 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-title>Courses</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="goToAddCourse()">
+        <ion-icon slot="icon-only" name="add-circle-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+  <ion-toolbar>
+    <app-search-bar (searchEvent)="handleSearch($event)"></app-search-bar>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <ion-refresher
+    slot="fixed"
+    (ionRefresh)="resetAndLoadCourses(true); $event.target.complete()"
+  >
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <div
+    *ngIf="isLoading && courses.length === 0 && !initialLoadComplete"
+    class="ion-text-center ion-padding-top"
+  >
+    <ion-spinner name="crescent"></ion-spinner>
+  </div>
+
+  <div
+    *ngIf="!isLoading && courses.length === 0 && initialLoadComplete"
+    class="ion-text-center ion-padding"
+  >
+    <p>No courses found.</p>
+    <ion-button fill="clear" (click)="resetAndLoadCourses(true)"
+      >Try Again</ion-button
+    >
+  </div>
+
+  <ion-list *ngIf="courses.length > 0">
+    <!-- Ensure ion-item-sliding wraps ion-item -->
+    <ion-item-sliding *ngFor="let course of courses" #slidingItem>
+      <ion-item (click)="goToCourseDetail(course.id)" detail="true">
+        <ion-label>
+          <h2>{{ course.title }}</h2>
+          <p>{{ course.code }} - Year: {{ course.year }}</p>
+          <p *ngIf="course.teacher">
+            {{ course.teacher.firstName }} {{ course.teacher.lastName }}
+          </p>
+          <p *ngIf="!course.teacher">Teacher: Not Assigned</p>
+        </ion-label>
+      </ion-item>
+      <ion-item-options side="end">
+        <ion-item-option
+          color="secondary"
+          (click)="goToEditCourse(course.id, $event); slidingItem.close()"
+        >
+          <ion-icon slot="icon-only" name="create-outline"></ion-icon>
+          Edit
+        </ion-item-option>
+        <ion-item-option
+          color="danger"
+          (click)="confirmDelete(course.id, $event); slidingItem.close()"
+        >
+          <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+          Delete
+        </ion-item-option>
+      </ion-item-options>
+    </ion-item-sliding>
+  </ion-list>
+
+  <ion-infinite-scroll
+    threshold="100px"
+    (ionInfinite)="loadCourses($event)"
+    [disabled]="infiniteScroll?.disabled"
+  >
+    <ion-infinite-scroll-content
+      loadingSpinner="bubbles"
+      loadingText="Loading more courses..."
+    >
+    </ion-infinite-scroll-content>
+  </ion-infinite-scroll>
+</ion-content>

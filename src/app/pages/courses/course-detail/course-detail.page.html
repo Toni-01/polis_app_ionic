@@ -1,0 +1,117 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/courses"></ion-back-button>
+    </ion-buttons>
+    <ion-title>{{ course?.title || 'Course Details' }}</ion-title>
+    <!-- Safe access for title -->
+    <ion-buttons slot="end">
+      <ion-button (click)="goToEditCourse()" *ngIf="course">
+        <!-- Button only if course exists -->
+        <ion-icon slot="icon-only" name="create-outline"></ion-icon>
+      </ion-button>
+      <ion-button (click)="loadCourseDetails(null)">
+        <ion-icon slot="icon-only" name="refresh-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <ion-refresher slot="fixed" (ionRefresh)="loadCourseDetails($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <div *ngIf="isLoading && !course" class="ion-text-center ion-padding-top">
+    <ion-spinner name="crescent"></ion-spinner>
+  </div>
+
+  <div *ngIf="!isLoading && !course" class="ion-text-center ion-padding">
+    <p>Course data not found.</p>
+  </div>
+
+  <!-- Main content shown only if 'course' object is loaded -->
+  <ng-container *ngIf="course">
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>{{ course.title }}</ion-card-title>
+        <ion-card-subtitle
+          >{{ course.code }} - Year: {{ course.year }}</ion-card-subtitle
+        >
+      </ion-card-header>
+      <ion-card-content>
+        <p>{{ course.description }}</p>
+      </ion-card-content>
+    </ion-card>
+
+    <!-- Teacher Section -->
+    <ion-list-header>Teacher</ion-list-header>
+    <!-- Check if course.teacher exists before trying to display its properties -->
+    <ion-item *ngIf="course.teacher">
+      <ion-label>
+        <h2>{{ course.teacher.firstName }} {{ course.teacher.lastName }}</h2>
+        <p>{{ course.teacher.title }}</p>
+      </ion-label>
+      <ion-button fill="clear" slot="end" (click)="openChangeTeacherModal()">
+        Change/Remove
+      </ion-button>
+    </ion-item>
+    <!-- Show this if course exists but course.teacher does not -->
+    <ion-item *ngIf="!course.teacher">
+      <ion-label>No teacher assigned.</ion-label>
+      <ion-button fill="clear" slot="end" (click)="openChangeTeacherModal()">
+        Assign Teacher
+      </ion-button>
+    </ion-item>
+    <div *ngIf="isLoadingTeachers" class="ion-text-center ion-padding-top">
+      <small>Loading teachers for selection...</small>
+      <ion-spinner name="dots" color="medium"></ion-spinner>
+    </div>
+
+    <!-- Students Section -->
+    <ion-list-header>
+      <ion-label>Enrolled Students</ion-label>
+      <ion-button
+        fill="clear"
+        size="small"
+        slot="end"
+        (click)="openAddStudentModal()"
+        [disabled]="isLoadingStudents"
+      >
+        <ion-icon name="add-outline" slot="start"></ion-icon>
+        Add Student
+      </ion-button>
+    </ion-list-header>
+    <div *ngIf="isLoadingStudents" class="ion-text-center ion-padding-top">
+      <small>Loading students for selection...</small>
+      <ion-spinner name="dots" color="medium"></ion-spinner>
+    </div>
+
+    <!-- Check if course.students exists and is empty -->
+    <div
+      *ngIf="course.students && course.students.length === 0 && !isLoadingStudents"
+      class="ion-padding-start ion-padding-bottom"
+    >
+      <p>No students enrolled in this course.</p>
+    </div>
+
+    <!-- Check if course.students exists and has items before iterating -->
+    <ion-list *ngIf="course.students && course.students.length > 0">
+      <ion-item *ngFor="let student of course.students">
+        <ion-label>
+          <h2>{{ student.firstName }} {{ student.lastName }}</h2>
+          <p>Serial: {{ student.serialNumber }}</p>
+        </ion-label>
+        <ion-button
+          fill="clear"
+          color="danger"
+          slot="end"
+          (click)="confirmRemoveStudentFromCourse(student.id)"
+        >
+          <ion-icon slot="icon-only" name="remove-circle-outline"></ion-icon>
+        </ion-button>
+      </ion-item>
+    </ion-list>
+  </ng-container>
+  <!-- End of ng-container *ngIf="course" -->
+</ion-content>

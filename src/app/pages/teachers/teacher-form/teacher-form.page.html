@@ -1,0 +1,75 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/teachers"></ion-back-button>
+    </ion-buttons>
+    <ion-title>{{ isEditMode ? 'Edit Teacher' : 'New Teacher' }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <form [formGroup]="teacherForm" (ngSubmit)="onSubmit()">
+    <ion-list>
+      <ion-item>
+        <ion-label position="floating"
+          >First Name <ion-text color="danger">*</ion-text></ion-label
+        >
+        <ion-input formControlName="firstName" type="text" required></ion-input>
+      </ion-item>
+      <div
+        *ngIf="firstName?.invalid && (firstName?.dirty || firstName?.touched)"
+        class="error-message"
+      >
+        <small *ngIf="firstName?.errors?.['required']"
+          >First name is required.</small
+        >
+        <small *ngIf="firstName?.errors?.['minlength']"
+          >Must be at least 2 characters.</small
+        >
+      </div>
+
+      <ion-item>
+        <ion-label position="floating"
+          >Last Name <ion-text color="danger">*</ion-text></ion-label
+        >
+        <ion-input formControlName="lastName" type="text" required></ion-input>
+      </ion-item>
+      <div
+        *ngIf="lastName?.invalid && (lastName?.dirty || lastName?.touched)"
+        class="error-message"
+      >
+        <small *ngIf="lastName?.errors?.['required']"
+          >Last name is required.</small
+        >
+        <small *ngIf="lastName?.errors?.['minlength']"
+          >Must be at least 2 characters.</small
+        >
+      </div>
+
+      <ion-item>
+        <ion-label position="floating"
+          >Title <ion-text color="danger">*</ion-text></ion-label
+        >
+        <ion-input formControlName="title" type="text" required></ion-input>
+      </ion-item>
+      <div
+        *ngIf="title?.invalid && (title?.dirty || title?.touched)"
+        class="error-message"
+      >
+        <small *ngIf="title?.errors?.['required']">Title is required.</small>
+        <small *ngIf="title?.errors?.['minlength']"
+          >Must be at least 3 characters.</small
+        >
+      </div>
+    </ion-list>
+
+    <ion-button
+      type="submit"
+      expand="block"
+      class="ion-margin-top"
+      [disabled]="teacherForm.invalid"
+    >
+      {{ isEditMode ? 'Update Teacher' : 'Create Teacher' }}
+    </ion-button>
+  </form>
+</ion-content>

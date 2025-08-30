@@ -1,0 +1,111 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/students"></ion-back-button>
+    </ion-buttons>
+    <ion-title>{{ isEditMode ? 'Edit Student' : 'New Student' }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <form [formGroup]="studentForm" (ngSubmit)="onSubmit()">
+    <ion-list>
+      <ion-item>
+        <ion-label position="floating"
+          >First Name <ion-text color="danger">*</ion-text></ion-label
+        >
+        <ion-input formControlName="firstName" type="text" required></ion-input>
+      </ion-item>
+      <div
+        *ngIf="firstName?.invalid && (firstName?.dirty || firstName?.touched)"
+        class="error-message"
+      >
+        <small *ngIf="firstName?.errors?.['required']"
+          >First name is required.</small
+        >
+        <small *ngIf="firstName?.errors?.['minlength']"
+          >Must be at least 2 characters.</small
+        >
+      </div>
+
+      <ion-item>
+        <ion-label position="floating"
+          >Last Name <ion-text color="danger">*</ion-text></ion-label
+        >
+        <ion-input formControlName="lastName" type="text" required></ion-input>
+      </ion-item>
+      <div
+        *ngIf="lastName?.invalid && (lastName?.dirty || lastName?.touched)"
+        class="error-message"
+      >
+        <small *ngIf="lastName?.errors?.['required']"
+          >Last name is required.</small
+        >
+        <small *ngIf="lastName?.errors?.['minlength']"
+          >Must be at least 2 characters.</small
+        >
+      </div>
+
+      <ion-item>
+        <ion-label position="floating"
+          >Serial Number <ion-text color="danger">*</ion-text></ion-label
+        >
+        <ion-input
+          formControlName="serialNumber"
+          type="text"
+          required
+        ></ion-input>
+      </ion-item>
+      <div
+        *ngIf="serialNumber?.invalid && (serialNumber?.dirty || serialNumber?.touched)"
+        class="error-message"
+      >
+        <small *ngIf="serialNumber?.errors?.['required']"
+          >Serial number is required.</small
+        >
+        <small *ngIf="serialNumber?.errors?.['pattern']"
+          >Invalid serial number format.</small
+        >
+      </div>
+
+      <ion-item>
+        <ion-label position="stacked">Course</ion-label>
+        <ion-select
+          formControlName="courseId"
+          interface="action-sheet"
+          placeholder="Select Course"
+        >
+          <ion-select-option [value]="null">-- No Course --</ion-select-option>
+          <ion-select-option
+            *ngFor="let course of availableCourses"
+            [value]="course.id"
+          >
+            {{ course.title }} ({{ course.code }})
+          </ion-select-option>
+        </ion-select>
+        <ion-spinner
+          *ngIf="isLoadingCourses"
+          name="lines-small"
+          slot="end"
+        ></ion-spinner>
+      </ion-item>
+      <div
+        *ngIf="!isLoadingCourses && availableCourses.length === 0"
+        class="error-message"
+      >
+        <small
+          >No courses available to assign. You can create courses first.</small
+        >
+      </div>
+    </ion-list>
+
+    <ion-button
+      type="submit"
+      expand="block"
+      class="ion-margin-top"
+      [disabled]="studentForm.invalid || isLoadingCourses"
+    >
+      {{ isEditMode ? 'Update Student' : 'Create Student' }}
+    </ion-button>
+  </form>
+</ion-content>

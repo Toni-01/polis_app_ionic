@@ -1,0 +1,78 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-title>Teachers</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="goToAddTeacher()">
+        <ion-icon slot="icon-only" name="add-circle-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+  <ion-toolbar>
+    <app-search-bar (searchEvent)="handleSearch($event)"></app-search-bar>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <ion-refresher
+    slot="fixed"
+    (ionRefresh)="resetAndLoadTeachers(true); $event.target.complete()"
+  >
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <div
+    *ngIf="isLoading && teachers.length === 0 && !initialLoadComplete"
+    class="ion-text-center ion-padding-top"
+  >
+    <ion-spinner name="crescent"></ion-spinner>
+  </div>
+
+  <div
+    *ngIf="!isLoading && teachers.length === 0 && initialLoadComplete"
+    class="ion-text-center ion-padding"
+  >
+    <p>No teachers found.</p>
+    <ion-button fill="clear" (click)="resetAndLoadTeachers(true)"
+      >Try Again</ion-button
+    >
+  </div>
+
+  <ion-list *ngIf="teachers.length > 0">
+    <ion-item-sliding *ngFor="let teacher of teachers" #slidingItem>
+      <ion-item (click)="goToTeacherDetail(teacher.id)" detail="true">
+        <ion-label>
+          <h2>{{ teacher.firstName }} {{ teacher.lastName }}</h2>
+          <p>{{ teacher.title }}</p>
+        </ion-label>
+      </ion-item>
+      <ion-item-options side="end">
+        <ion-item-option
+          color="secondary"
+          (click)="goToEditTeacher(teacher.id, $event); slidingItem.close()"
+        >
+          <ion-icon slot="icon-only" name="create-outline"></ion-icon>
+          Edit
+        </ion-item-option>
+        <ion-item-option
+          color="danger"
+          (click)="confirmDelete(teacher.id, $event); slidingItem.close()"
+        >
+          <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+          Delete
+        </ion-item-option>
+      </ion-item-options>
+    </ion-item-sliding>
+  </ion-list>
+
+  <ion-infinite-scroll
+    threshold="100px"
+    (ionInfinite)="loadTeachers($event)"
+    [disabled]="infiniteScroll?.disabled"
+  >
+    <ion-infinite-scroll-content
+      loadingSpinner="bubbles"
+      loadingText="Loading more teachers..."
+    >
+    </ion-infinite-scroll-content>
+  </ion-infinite-scroll>
+</ion-content>

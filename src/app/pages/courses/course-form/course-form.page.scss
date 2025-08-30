@@ -1,0 +1,11 @@
+.error-message {
+  padding-left: 16px; // Align with ion-item content
+  padding-top: 4px;
+  small {
+    color: var(--ion-color-danger);
+    display: block;
+  }
+}
+ion-list {
+  background: transparent; // Or your preferred background
+}

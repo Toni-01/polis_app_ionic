@@ -1,5 +1,5 @@
-Polis App Project
-ionic frontend
-Emanuel Sorra
-Antonjo Mullahaj
+Polis App Project -
+ionic frontend -
+Emanuel Sorra -
+Antonjo Mullahaj -
 Denaldo Hajdini
